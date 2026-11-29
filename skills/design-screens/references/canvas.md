@@ -5,13 +5,21 @@ inspect the neighboring scenario on the destination page and use it as the layou
 Use source frames for screen content. Before sharing, compare step direction, grouping, and
 spacing with the destination scenario. Change an existing layout when the person asks for it.
 
+After adding, removing, or resizing a component or artboard, reflow the affected part of the
+canvas. Keep related items together and follow the page’s alignment and spacing. Fit section
+bounds to the content and move neighboring rows or sections as needed. Before sharing,
+zoom out and check for overlaps and gaps left by the edit.
+
+Arrange component masters in dependency order. Place each nested master above or to the left
+of the components that use it. Keep one reading direction within each group.
+
 Every screen goes into this structure the moment it is created — never loose on the page and tidied
 later. All containers are auto-layout, hug both axes, no fill, `clipsContent = false`. Font: the
 file's main sans family; Inter when the file has none. Colours: text primary `#121212`, secondary
 `#808080`, arrows `#9e9e9e`, number circle `#e0e0e0` — or the file's neutral variables.
 
 - **Page background:** `#eef2f7` on every page.
-- **Section** per product or feature: fill black 2 %, stroke black 16 % 1 px, radius 144. Flows sit
+- **Section** per product or feature: fill black 2 %, stroke black 16 % 1 px, radius 72. Flows sit
   inside with an 80 inset; several flows side by side, 400 apart.
 - **Flow:** VERTICAL, gap 144 → Header, then scenarios.
 - **Header:** VERTICAL, gap 24 → Title row (HORIZONTAL, gap 16: a 46 circle with the flow number,
