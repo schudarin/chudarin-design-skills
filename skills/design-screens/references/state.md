@@ -1,6 +1,6 @@
-# Project State: `<project>/.claude/design.md`
+# Project State: `<project>/.design/design.md`
 
-One file per product. It is the only place product-specific style facts live — not a summary of them, the source. Screenshots of approved work live alongside it in `<project>/.claude/design-shots/`.
+One file per product. It is the only place product-specific style facts live — not a summary of them, the source. Screenshots of approved work live alongside it in `<project>/.design/shots/`. (Legacy projects without `.design/` may still keep `<project>/.claude/design.md` and `<project>/.claude/design-shots/`; read those as a fallback, and create new state under `.design/`.)
 
 Both live in the project's own repository, not in this skill and not in agent memory. The reason is mechanical: a subagent doing design work can read a file in the repository it's already working in, but it cannot see the orchestrator's memory. Style that only exists in memory gets re-described from scratch inside every brief, and re-description drifts.
 
@@ -79,10 +79,10 @@ Switch to the layout below the moment a second product with its own Settings app
 repository with one product keeps the single `design.md` and never sees this section.
 
 ```
-<project>/.claude/
-  design.md                ← index only, no style facts
-  design/<slug>.md         ← one file per product, the six-section format above
-  design-shots/<slug>/     ← that product's screenshots
+<project>/.design/
+  design.md          ← index only, no style facts
+  <slug>.md          ← one file per product/task, the six-section format above
+  shots/<slug>/      ← that product's screenshots
 ```
 
 Index format:
@@ -92,10 +92,10 @@ Index format:
 
 | Product | File | Figma file key | Task markers |
 |---|---|---|---|
-| Ledger — consumer app | `design/ledger.md` | `<file-key>` | ledger.app, LDG-*, "accounts", "transactions" |
-| Ledger Admin — back office | `design/ledger-admin.md` | `<file-key>` | admin.ledger.app, LADM-* |
+| Ledger — consumer app | `ledger.md` | `<file-key>` | ledger.app, LDG-*, "accounts", "transactions" |
+| Ledger Admin — back office | `ledger-admin.md` | `<file-key>` | admin.ledger.app, LADM-* |
 
-No row matches → ask which product in one line, create `design/<slug>.md` in the usual format, add a row.
+No row matches → ask which product in one line, create `<slug>.md` in `.design/` in the usual format, add a row.
 ```
 
 Rules that follow from the layout:
@@ -105,14 +105,14 @@ Rules that follow from the layout:
 - The **Figma file key** column is the primary match: a link in the request settles it. **Task markers**
   are the fallback — domain, ticket prefix, folder names, product words — for requests without a link.
 - The index holds routing only. A style fact written into the index is a second copy that drifts.
-- Paths inside a product file are relative to `.claude/`, so screenshots are `design-shots/<slug>/…`.
+- Paths inside a product file are relative to `.design/`, so screenshots are `shots/<slug>/…`. (In legacy `.claude/` layouts, paths are relative to `.claude/`.)
 - A new product goes through `references/setup.md` like a first run, then gets its row.
 
 ## Rules for keeping the file
 
 - **Append decisions, not actions.** One line per thing that got accepted or rejected. A log of every action taken grows without bound and stops being readable; a log of decisions only grows when something was actually decided.
 - **`Rejected` is a verbatim quote from the user, not a paraphrase.** The reason matters more than the fact of rejection: "this is from a different world" tells the next agent *why* the same idea can't be tried again with different wording; a paraphrase like "user didn't like it" throws that away.
-- **Screenshots of approved work go in the project's repository (`<project>/.claude/design-shots/`), never in a scratchpad.** A scratchpad lives for one session; the question "did this drift?" gets asked a month later, against a screenshot that has to still exist.
+- **Screenshots of approved work go in the project's repository (`<project>/.design/shots/`, or `<project>/.claude/design-shots/` on a legacy layout), never in a scratchpad.** A scratchpad lives for one session; the question "did this drift?" gets asked a month later, against a screenshot that has to still exist.
 - **Project memory gets one line — a pointer to this file — nothing more.** If the file's content is also copied into memory, the two copies diverge the first time either one is edited alone. Memory exists so that after a context compaction the orchestrator knows where to look, not so the content has a second home.
 
 ## Who reads which section

@@ -52,7 +52,7 @@ The appendix does not repeat the main part: it holds only what the main part lac
 
 ## Deck file format
 
-`<project>/.claude/slides/<deck>.md`:
+`<project>/.design/slides/<deck>.md` (legacy fallback: `<project>/.claude/slides/<deck>.md`):
 
 ```markdown
 # Slides: <deck>

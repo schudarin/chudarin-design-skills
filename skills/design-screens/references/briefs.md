@@ -57,7 +57,7 @@ ten self-checks embedded at the block each one governs, follows in the next sect
    agent might skip is a reference that might as well not exist. Name the source to clone: a Figma
    node id, or a file path and the part to copy in code. Port an already-working part or mechanic as is.
    *Example: "Look at every file below, all four, before building anything:
-   <repo>/.claude/design-shots/accounts-list-2026-01-14.png, <repo>/.claude/design.md, ... Node <id> in
+   <repo>/.design/shots/accounts-list-2026-01-14.png, <repo>/.design/design.md, ... Node <id> in
    the Figma file is the screen to clone from — open it first."*
 
 4. **Work zone and forbidden zones.** For a revision, name the medium and the exact files, exports,

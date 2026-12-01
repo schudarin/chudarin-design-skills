@@ -14,8 +14,8 @@ IGNORE_SLUGS = {
 }
 IGNORE_PATHS = {
     # files that live in the user's project, not in this repo
-    "design.md", "DESIGN.md", "DESIGN_SYSTEM.md", "PRODUCT.md", "CLAUDE.md", "AGENTS.md",
-    "design/ledger.md", "design/ledger-admin.md",
+    "design.md", "DESIGN.md", "DESIGN_SYSTEM.md", "PRODUCT.md", "PROJECT.md", "TASK.md", "CLAUDE.md", "AGENTS.md",
+    "ledger.md", "ledger-admin.md", "design/ledger.md", "design/ledger-admin.md",
     # a token name, not a file
     "radius.md",
 }

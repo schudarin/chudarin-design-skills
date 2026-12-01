@@ -1,6 +1,6 @@
 # Setup: First Run In A Project
 
-Reached from `SKILL.md` exactly once per project: the first time `<project>/.claude/design.md` doesn't exist. Every run after the first reads that file instead of following this one.
+Reached from `SKILL.md` exactly once per project: the first time neither `<project>/.design/design.md` nor legacy `<project>/.claude/design.md` exists. Every run after the first reads that file instead of following this one.
 
 ## Step 1 — Discover before asking
 
@@ -9,7 +9,7 @@ Before asking anything, look for a place where the project already keeps design 
 Search, in this order:
 
 1. **Domain-specific design documents** in the project root or its docs folder — files like `DESIGN_SYSTEM.md` or `<PRODUCT>_DESIGN_SYSTEM.md`.
-2. **`CLAUDE.md` / `AGENTS.md`** — project instructions often name a design system or house style directly.
+2. **`PROJECT.md` / `TASK.md` / `AGENTS.md` / `CLAUDE.md`** — project and task instructions often name a design system or house style directly (resolve symlinks; read once).
 3. **`DESIGN.md` / `PRODUCT.md`** or similar top-level docs.
 4. **The Figma file or the code** — variable collections and text styles in Figma, or a tokens file (CSS custom properties, a theme file) and a component catalogue in code, are a design system even when no document describes them in words. Open them and check before concluding there's nothing.
 5. **Project memory**, if this agent keeps one for the project — a past session may already have recorded the answer.
@@ -19,7 +19,7 @@ Search, in this order:
 If the search finds something, skip Step 2 entirely. Write the pointer into `design.md` (format in `references/state.md`) and start working.
 
 If `design.md` already exists and is an index (`state.md`, "Several products in one repository") but the
-task's product has no row, this setup runs for that product alone: its answers go to `design/<slug>.md`,
+task's product has no row, this setup runs for that product alone: its answers go to `.design/<slug>.md` (or legacy `.claude/design/<slug>.md`),
 and the index gets one new row. The index itself is never overwritten.
 
 ## Step 2 — The survey: exactly two questions
@@ -61,4 +61,4 @@ Order matters — each phase gives the next one something to answer to, instead 
 
 ## After the survey
 
-Every answer — the pointer from Step 1, or the questionnaire and from-scratch results from Steps 2 and beyond — is written into `<project>/.claude/design.md` (format and upkeep rules: `references/state.md`). From the next run onward, this project doesn't repeat the survey; it reads the file.
+Every answer — the pointer from Step 1, or the questionnaire and from-scratch results from Steps 2 and beyond — is written into `<project>/.design/design.md` (format and upkeep rules: `references/state.md`). From the next run onward, this project doesn't repeat the survey; it reads the file.
