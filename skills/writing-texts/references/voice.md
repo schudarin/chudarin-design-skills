@@ -35,6 +35,8 @@ Before the first eligible text in a task, including nested design/development wo
 
 New profiles use [../assets/user.md](../assets/user.md) and [../assets/project.md](../assets/project.md). Both exist even when no preferences are known. Keep the explicit unconfigured note instead of inventing a voice. If setup cannot finish, disclose which layer is unavailable. An unambiguous existing legacy profile can be read without changing it while migration is blocked; do not choose silently between conflicting profiles or claim successful initialization.
 
+When delegating an eligible text task, pass the resolved home, project root and applicable profile paths so the same startup check runs in that context.
+
 ## Metadata and contents
 
 Keep this frontmatter at the start of each file; the helper validates these three fields:
@@ -58,6 +60,8 @@ When samples arrive, show the proposed rules and their target profile before sav
 ## Record a lasting correction
 
 Distinguish a reusable preference from a correction to this one text. A one-off fact, length limit or alternate phrase does not automatically become a rule.
+
+Record lasting corrections only in the appropriate voice profile through the consent process below; do not substitute host memory or project notes.
 
 For a reusable correction, propose only the useful records, normally one to three. Show each record's exact wording, target profile, section, date and a short source such as “confirmed wording preference”. Ask which records to save. Write only after agreement, including partial agreement; silence and an ordinary correction are not consent. An explicit “remember this rule” already authorizes the exact rule if its scope and wording are clear.
 
