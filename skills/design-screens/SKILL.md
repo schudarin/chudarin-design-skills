@@ -15,14 +15,24 @@ of the index — by the Figma file key in the request first, then by the row's t
 match → the product file it names (`design/<slug>.md`) is `design.md` for the rest of this run. Zero or
 more than one → ask which product in a single line and wait. Format of the index: `references/state.md`.
 
-Second action: know the medium, the place where the screen is built. `design.md` › Settings names it;
-when neither it nor the request does, ask in one line.
+### Medium and mode
+
+Second action: resolve the medium (where the screen is built) and the draft/design mode from the
+request or `design.md`. If either is missing, ask for the missing choice(s) in one line before the
+first build. The medium lives in `design.md` › Settings.
 
 | Medium | What it is | Read next |
 |---|---|---|
 | Figma | frames in a Figma file | the link rule below, `references/canvas.md` |
 | HTML prototype | a served page outside the product, a folder per version; ported into the product once approved | `references/prototype.md` |
 | Product code | the screen is built in the product's own codebase | "Prototype or product code" below |
+
+**Draft or design** controls the steps in [Working a screen](#working-a-screen):
+
+- Draft: fast rough takes to choose a direction. Steps 1–3 and 5 run, step 4 (the critic) does not; every message that shows one says "draft, not checked" in its first line.
+- Design: the full steps, with the critic before every showing.
+
+The mode goes into `design.md` › In progress with the task. In progress holds the task and what is next, one line per decision; actions, critic verdicts and "shown to the user" are not written anywhere in `design.md`. A draft the user picks switches the task to design: the critic runs on it before any polish.
 
 In Figma, before any read or write: make sure you have a link to the frame or page the
 task is about. No link in the request and none recorded in `design.md` → ask for one in a single
@@ -40,7 +50,7 @@ user should never have to ask "where are you going to draw this?" after the dire
 | No design system, screens exist | existing screens, in Figma, prototypes or the product | same |
 | Neither | external references, curated by the user | nothing |
 
-**Prototype or product code.** The Figma steps do not run. No frame link, no screens drawn first in another medium, unless the user asks for mockups in words. What still runs: `design.md` is read first and decisions are written back to it. Before a screen's code is written, read the `references/ux-rules.md` rows that match its content, plus `references/ux/principles.md` when the screen is new or was rejected. Before the user sees the screen, the four checks from `references/checks.md` run on the running build, against the DOM and a screenshot at each width, by a reader that did not write the code: the critic prompt in `references/checks.md` with its running-page changes. A prototype also follows `references/prototype.md`.
+**Prototype or product code.** The Figma steps do not run. No frame link, no screens drawn first in another medium, unless the user asks for mockups in words. What still runs: `design.md` is read first and decisions are written back to it. Before a screen's code is written, read the `references/ux-rules.md` rows that match its content, plus `references/ux/principles.md` when the screen is new or was rejected. In design mode, before the user sees the screen, the four checks from `references/checks.md` run on the running build, against the DOM and a screenshot at each width, by a reader that did not write the code: the critic prompt in `references/checks.md` with its running-page changes. A prototype also follows `references/prototype.md`.
 
 ## Improving a product that already ships
 
@@ -114,17 +124,12 @@ missing visual skill costs an extra lens on composition, not the process.
 
 ## Working a screen
 
-**Draft or design.** Before the first build of a task, ask in one line which mode it is, unless the request or `design.md` already says:
-
-- Draft: fast rough takes to choose a direction. Steps 1–3 and 5 run, step 4 (the critic) does not; every message that shows one says "draft, not checked" in its first line.
-- Design: the full steps, with the critic before every showing.
-
-The mode goes into `design.md` › In progress with the task. In progress holds the task and what is next, one line per decision; actions, critic verdicts and "shown to the user" are not written anywhere in `design.md`. A draft the user picks switches the task to design: the critic runs on it before any polish.
+Use the [medium and mode](#medium-and-mode) selected at the start. Draft runs steps 1–3 and 5; design runs all steps.
 
 | Step | What happens |
 |---|---|
 | 1 | Gather the style source: `design.md`, the design system, existing screens, or references |
-| 2 | Write the brief, check it against `references/briefs.md`; carry into it the rules in force for this screen — `references/ux-rules.md` routes to them by what the screen contains |
+| 2 | Use the selector in `references/briefs.md` to choose the designer or mechanic brief and any variants addendum; fill and check the selected template for this medium. Carry into it the rules in force for this screen — `references/ux-rules.md` routes to them by what the screen contains |
 | 3 | Agent builds: intent in words, then the build in the medium, then self-critique and a revision pass |
 | 4 | Four checks from `references/checks.md`, before the user sees it — the Accuracy pass re-reads the same rules as criteria |
 | 5 | Show the user. A "no" to a version, an element or an approach goes to `design.md` › Rejected in the user's words before the next build |
@@ -134,7 +139,7 @@ Step 6 is the norm, not an exception — expect the user to finish the screen: b
 
 In Figma, lay the page out per `references/canvas.md` from the first screen. The working page holds only what is in play, in sections: the current product, the proposal, its states. Section names are the headers; no floating text labels. A variant the person rejected leaves the working page in the turn the choice is made. Read before the link goes out: no top-level node on the page other than a section, and no overlaps inside a section. A prototype's page, panel and versions follow `references/prototype.md`.
 
-The steps hold when the main agent builds the screen itself, with no designer agent. The brief is still written: it is the list Completeness counts against, and it carries the rules in force. Step 4 is still a separate read-only critic. The message that shows a screen carries the critic's verdict line (mode row, SHOW); a message without it is a progress note and says "not checked yet" in its first line.
+The steps hold when the main agent builds the screen itself, with no designer agent. The brief is still written: it is the list Completeness counts against, and it carries the rules in force. In design mode, step 4 is still a separate read-only critic. The message that shows a design carries the critic's verdict line (mode row, SHOW); a message without it is a progress note and says "not checked yet" in its first line. Draft showings use "draft, not checked" as above.
 
 A brief must point to a source to clone, not describe anatomy: a cloned node guarantees identical spacing, styles, and bindings; a text description invites the agent to author from scratch, and that drifts. In code the source is a file path and the part to copy. A part or mechanic that already works in an earlier version or in the design system (a button, an animation, a scenario player) is ported as is, not rewritten; a change to it is a proposal shown before the build.
 

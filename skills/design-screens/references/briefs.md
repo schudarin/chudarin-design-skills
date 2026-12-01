@@ -2,8 +2,15 @@
 
 Reference for `SKILL.md`, "Working a screen," step 2: write the brief, then check it against this
 file, before any agent is dispatched. Choose the designer or mechanic using the [model rules](../SKILL.md#models).
-This file contains both briefs and the variants addendum. The critic's prompt is
-not repeated here; it lives whole in `references/checks.md`, run at step 4.
+
+Read the sections for the task you have; do not load or send every template:
+
+| Task | Read and use |
+|---|---|
+| Compose or rethink a screen in Figma, an HTML prototype, or product code | [Designer blocks](#the-designer-brief--eight-blocks), [designer template](#designer-brief--ready-to-send), and [Economy](#economy) |
+| Execute fully specified Figma edits without design judgment | [Mechanic rules](#the-mechanic-brief--cheaper-model-tier), [mechanic template](#mechanic-brief--ready-to-send), and [Economy](#economy) |
+| Produce variants: the user asked, discovery has no chosen direction, or the user agreed to a named fork | Add the [variants addendum](#variants-mode-addendum) to the designer brief |
+| Critique before showing a screen in design mode | Use the complete prompt in `references/checks.md` at step 4; it is not repeated here |
 
 ## Why the self-check lives inside the template, not next to it
 
@@ -34,17 +41,21 @@ ten self-checks embedded at the block each one governs, follows in the next sect
    tappable.' Also on file in design.md's Rejected section: 'ASCII isn't us, dither is
    closer' (empty-state texture) — do not propose ASCII texture here either."*
 
-2. **Skills to load, minimal stack, in order.** `figma-use`, `figma-plugin-api-rules`, and exactly one
-   visual skill for the task type (`SKILL.md`, "Minimum skill stack") — never the whole shelf. Name
+2. **Skills to load, minimal stack, in order.** For Figma, start with `figma-use` and
+   `figma-plugin-api-rules`; a code task with no Figma calls loads neither. Name `writing-texts` and
+   exactly one visual skill for the task type (`SKILL.md`, "Minimum skill stack") — never the whole shelf. Name
    the visual skill you actually found on this session's shelf, and name what NOT to load, so the
    agent doesn't stack lenses. Found none → say that instead, and don't leave the line blank.
-   *Example: "Load, in order: figma-use, figma-plugin-api-rules, mobile-app-ui-design. Do not load
+   For code with anything that appears, leaves or moves, also name one Motion skill; none available
+   → use `references/ux/motion.md`.
+   *Example: "Load, in order: figma-use, figma-plugin-api-rules, writing-texts, mobile-app-ui-design. Do not load
    frontend-design, impeccable or dataviz — this is a native screen, not web or a chart."*
-   *Example, empty shelf: "Load, in order: figma-use, figma-plugin-api-rules. No visual skill is
+   *Example, empty shelf: "Load, in order: figma-use, figma-plugin-api-rules, writing-texts. No visual skill is
    installed here — work from design.md and references/ux-rules.md."*
 
 3. **References, as absolute file paths, with an instruction to look at all of them.** A path the
-   agent might skip is a reference that might as well not exist.
+   agent might skip is a reference that might as well not exist. Name the source to clone: a Figma
+   node id, or a file path and the part to copy in code. Port an already-working part or mechanic as is.
    *Example: "Look at every file below, all four, before building anything:
    <repo>/.claude/design-shots/accounts-list-2026-01-14.png, <repo>/.claude/design.md, ... Node <id> in
    the Figma file is the screen to clone from — open it first."*
@@ -52,12 +63,13 @@ ten self-checks embedded at the block each one governs, follows in the next sect
 4. **Work zone and forbidden zones.** For a revision, name the medium and the exact files, exports,
    or layers in scope. List the approved elements the edit must preserve and compare them with
    the approved version before sharing. Record a task-specific limit on that task’s line in
-   In progress.
+   In progress. In code, also name the served URL and any concurrent writer; one writer per file.
    *Example: "Work only inside frame 'Settings/Draft'. Do not touch the Accounts page or any node
    also used by an existing screen — check Instances before editing a component."*
 
-5. **Design system as material that isn't free, and the rules in force.** Colors from variables,
-   type from text styles — never typed in or eyeballed, even "just this once." For each affected
+5. **Design system as material that isn't free, and the rules in force.** In Figma, colors from
+   variables and type from text styles; in code, values from the system's tokens file and parts from
+   its own markup, function or component — never typed in or eyeballed, even "just this once." For each affected
    state or interaction, open the topic file routed by `ux-rules.md`. Put the applicable rule in
    the brief with the user action and expected result the critic will check. If the read is
    truncated, reopen the relevant section before building.
@@ -72,22 +84,27 @@ ten self-checks embedded at the block each one governs, follows in the next sect
    there's a back button, is yours to solve."*
 
 7. **Process: intent in words, then build, then self-critique.** A one-paragraph statement of
-   intent before any Figma call, then the build, then at least one self-review and revision pass —
+   intent before any Figma call or code edit, then the build, then at least one self-review and revision pass —
    stated as real compositional latitude, not a form to fill in.
    *Example: "First, in words: what is this screen's one clear idea? Then build it. Then check
    your own result against that idea and the references, and revise at least once. You have real
    freedom in how you arrange this."*
 
 8. **Response format — what the orchestrator needs.** Name what the reply contains so the agent
-   doesn't narrate the whole build back.
+   doesn't narrate the whole build back: node id, what was built and uncertainty for Figma; served
+   URL, changed files and uncertainty for code.
    *Example: "Reply with what you built, the frame's node id, and anything you're unsure passes the
    product's own style."*
 
 ## Designer Brief — ready to send
 
+Use the medium selected in `SKILL.md`. Resolve the Figma/code choices below while filling the
+brief and remove the unused branches before sending; the builder receives one concrete brief.
+Keep variants-only lines only when the selector above permits variants. Retain all ten self-checks.
+
 ```
 ## 1. Role and prior failure
-You are a [role] designer working in Figma on [product].
+You are a [role] designer working in [Figma / an HTML prototype / product code] on [product].
 Prior attempt on this exact screen: [none yet — first attempt / rejected — user's words: "..."]
 Relevant lines from design.md's Rejected section (verbatim, state.md's format), even if they
 concern a different screen: [none apply / quote each relevant line, with its date]
@@ -97,28 +114,35 @@ checked."
   [ ]
 
 ## 2. Skills to load, minimal stack, in order
-Load, in order: figma-use, figma-plugin-api-rules, [one visual skill for this task type — see
-SKILL.md, "Minimum skill stack"]. Do not load any other visual skill.
+Figma: load figma-use and figma-plugin-api-rules before the first Figma call.
+Code with no Figma calls: load neither Figma skill.
+Both: load writing-texts and [one available visual skill for this task type, or explicitly
+"none available" — see SKILL.md, "Minimum skill stack"]. Do not load any other visual skill.
+Code with anything that appears, leaves or moves: also load [one available Motion skill;
+if none, references/ux/motion.md].
 
 ## 3. References
 Open every file below before building anything:
 [absolute path 1]
 [absolute path 2]
-Existing node to clone from, if one exists: [node id]
+Source to clone: [Figma: node id / code: absolute file path and the part to copy].
+Port an already-working part or mechanic as is, not rewritten.
 SELF-CHECK 2 — is every reference above an absolute file path, with an instruction to review all
 of them?
   [ ]
-SELF-CHECK 9 — is there a node id above to clone from, or only a worded description of the
-screen's anatomy? A cloned node keeps spacing, styles, and bindings identical; a description
+SELF-CHECK 9 — is there a source above to clone (node id or file path and part), or only a worded
+description of the screen's anatomy? A cloned node keeps spacing, styles, and bindings identical; a description
 invites the agent to author from scratch — and authored-from-scratch screens drift off product style.
-If only a description exists, STOP and find a node before sending this brief. From scratch with no
-screens yet: write "none — from scratch" and point block 5 at the chosen direction's variables and
+If only a description exists, STOP and find the source before sending this brief. From scratch with no
+screens yet: write "none — from scratch" and point block 5 at the chosen direction's variables/tokens and
 references.
   [ ]
 
 ## 4. Work zone and forbidden zones
 Medium and items to edit: [exact frame, page, file, export, or layer].
 Approved elements to preserve and compare before sharing: [elements and reference].
+Code: allowed folders/files [paths]; served URL [URL]; concurrent writers [agents and their
+separate files, or none]. One writer per file.
 (Variants mode only) Do not look at output from any previous round — a fresh dispatch gives a
 fresh take, not a variation on what round 1 already produced.
 SELF-CHECK 5 — are the edit scope, elements to preserve, and any variants-mode limits named?
@@ -127,12 +151,15 @@ SELF-CHECK 8 — is every limit phrased as a concrete instruction the builder ca
   [ ]
 
 ## 5. Design system as material, and the rules in force
-Colors: variables only, from [collection name]. Typography: existing text styles only.
+Figma: colors from variables only, from [collection name]; typography from existing text styles only.
+Code: values from [system's tokens file]; parts from the system's own markup, function or component.
 Reuse ladder, in this order, ahead of any create step:
 1. Does the screen need this element at all?
-2. Is there a component in the design system for it? Answered by searching every library enabled in the file (`search_design_system`), not by looking at the instances already on the donor screen. When the file has more than one library, the one for new work is in `design.md` Settings; not recorded → ask in one line and write the answer there. An instance of a component with another role, renamed or restyled to pass as this one, is a "no".
+2. Is there a component in the design system for it?
+   Figma: search every library enabled in the file (`search_design_system`), not only the instances already on the donor screen. When the file has more than one library, the one for new work is in `design.md` Settings; not recorded → ask in one line and write the answer there. An instance of a component with another role, renamed or restyled to pass as this one, is a "no".
+   Code: use the system's own markup, function or component.
 3. Is there an existing pattern in the product to clone?
-4. Does an existing variable or text style already solve it?
+4. Does an existing variable or text style (a token in code) already solve it?
 Only when all four are "no" — create.
 Never cut, no matter where the ladder lands: the screen's error, empty, and loading states;
 accessibility (tap zones, contrast); every task listed in block 6.
@@ -141,7 +168,7 @@ Rules in force for this screen:
 [for each applicable rule from a topic file reached through references/ux-rules.md, write the
 rule, the user action, and the expected result]
 SELF-CHECK 6 — is the reuse ladder above present, in this order (need it at all → component →
-pattern to clone → variable/text style → create), with the never-cut list next to it?
+pattern to clone → variable/text style or token → create), with the never-cut list next to it?
   [ ]
 SELF-CHECK 10 — were all matching topic files read, including accessibility, and does each
 applicable rule have a user action and an expected result for the critic?
@@ -158,7 +185,7 @@ SELF-CHECK 1 — does this section give data and tasks only, with structure and 
   [ ]
 
 ## 7. Process
-State your intent in one paragraph before touching Figma. Then build. Then review your own result
+State your intent in one paragraph before [touching Figma / editing a file]. Then build. Then review your own result
 against the references and the design system, and revise at least once before answering. You have
 real freedom in how you arrange this — the brief says what the screen must do, not what it must
 look like.
@@ -166,9 +193,10 @@ SELF-CHECK 4 — is compositional freedom granted in explicit words, not just th
   [ ]
 
 ## 8. Response format
-Reply with the node id, what you built, and anything you're unsure passes the product's own
-style. Nothing else.
-SELF-CHECK 7 — does the reply ask for exactly those three things?
+Figma: reply with the node id, what you built, and anything you're unsure passes the product's own style.
+Code: reply with the served URL, the files changed, and anything you're unsure about.
+Nothing else.
+SELF-CHECK 7 — does the reply ask for exactly the three things for the selected medium?
   [ ]
 
 ## Economy
@@ -177,18 +205,6 @@ SELF-CHECK 7 — does the reply ask for exactly those three things?
 SEND STATUS: [NOT READY / READY] — do not mark READY while any SELF-CHECK line above still shows
 "[ ]" instead of an actual answer.
 ```
-
-## Running page (prototype or product code)
-
-The same template with these changes:
-
-- Block 1: "working in [an HTML prototype / the product's code] on [product]".
-- Block 2: no Figma skills. Load the visual skill, `writing-texts` and, when anything appears, leaves or moves, one Motion skill (`SKILL.md` › Minimum skill stack).
-- Block 3: the source to clone is a file path and the part to copy; SELF-CHECK 9 asks for that instead of a node id. A part or mechanic that already works is ported as is.
-- Block 4: the folders or files the agent may edit, the served URL, and any other agent working at the same time (`SKILL.md` › Agent lifetime, "One writer per file").
-- Block 5: values come from the system's tokens file, parts from its own markup, function or component. On the reuse ladder, "component" means these, and "variable or text style" means a token.
-- Block 7: "before touching Figma" reads "before editing a file".
-- Block 8: reply with the served URL, the files changed, and anything unsure; SELF-CHECK 7 checks these three.
 
 ## Variants-mode addendum
 
