@@ -1,7 +1,7 @@
 interface:
-  display_name: Writing Texts
-  short_description: Write, rewrite, or review Russian and English prose so it reads as written by a person — plain words, no formulaic patterns.
-  icon: pencil
+  display_name: "Writing Texts"
+  short_description: "Write clear prose with a user or project voice"
   brand_color: "#1E1E1E"
+  default_prompt: "Use $writing-texts to revise this text in the appropriate user or project voice."
 policy:
   allow_implicit_invocation: true
