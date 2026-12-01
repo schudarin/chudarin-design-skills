@@ -1,136 +1,70 @@
-# The person's and the product's voice
+# User and project voices
 
-The general rules in `SKILL.md` are the same for everyone. The character of a specific person and the voice of a specific product live in two files outside the skill. The skill reads them and adds to them only with the person's consent.
+Keep general writing rules in the skill and individual preferences outside it. Use the actual user's home for `~`, independently of which agent is installed.
 
-## Layers
+## Profiles and routing
 
-| Layer | File | Contents |
+| Profile | File | Contents |
 |---|---|---|
-| Person's voice | `~/.agents/voice.md` | how this person writes, in all their projects |
-| Product's voice | `<project>/.claude/voice.md` | form of address, terms, buttons and messages of the product |
-| General rules | `SKILL.md` | the same for everyone |
+| User | `~/.voice/user.md` | Personal tone, vocabulary, rejected wording and writing samples across projects. |
+| Project | `<project>/.voice/project.md` | Audience, forms of address, product terminology, interface and documentation rules shared by authors. |
 
-Which layer wins depends on the text:
+Select by the text's speaker and purpose:
 
-- **interface text and product docs:** product, then person, then general rules;
-- **authored text** (post, note, article, letter, message on the person's behalf): person, then product, then general rules.
+- **On the user's behalf:** use the user profile. Take only relevant project names and terms from the project profile.
+- **From the product:** use the project profile, then general writing rules. Do not borrow personal tone, signatures, jokes or slang, even if the project profile is unconfigured.
+- **Specs, tickets, reports for people:** use project terminology and a clear neutral register unless an authored format is requested.
+- **Agent instructions, machine prompts, code, configuration, ordinary assistant replies:** exit the workflow before setup. In mixed files, apply it only to the requested prose.
 
-No file: the layer is skipped. `~` here means the user's home folder, in any agent.
+The current task's explicit requirements take precedence. A temporary exception does not change a profile. Apply language-specific preferences only to the relevant language; never assume Russian and English are the only supported languages.
 
-The files are written in the person's language; section names may be in that language too. Match sections by meaning, not by exact heading.
+## Required setup
 
-## Start of a task
+Before the first eligible text in a task, including nested design/development work:
 
-Before the first text in a task, read both files if they exist. Use the words from "My words" and "Terms" instead of the synonyms that would come on their own: if the person's voice says "I use: созвон", their note says «созвон» even when the request says «встреча».
+1. Resolve the user's home and the current project root from the task/workspace context. Use the repository root for a normal repository; respect an explicitly identified independent project within a larger workspace. Do not use an arbitrary subdirectory, home directory or filesystem root as a project. Clarify ambiguity before writing a project profile.
+2. Resolve this installed skill's absolute directory. Run the helper with quoted absolute paths, replacing the placeholders:
 
-When a helper agent writes text, pass it the paths to both files in its brief. It reads them itself.
+   ```sh
+   python3 "<skill>/scripts/voice_profiles.py" inspect --home "<home>" --project-root "<project>"
+   ```
 
-## When the text is the task
+   Without project context use `--scope user` instead of `--project-root`. For an isolated test, pass the test home explicitly; never change or read real profiles.
+3. If inspection reports a safe pending action, run the same command with `apply` instead of `inspect`. Initialization and mechanical migration are expected setup, not preference learning. An explicit read-only request overrides setup writes: inspect only and report missing profiles. Read [migration.md](migration.md) for conflicts, failures and compatibility details. Do not bypass a filesystem denial or substitute an agent-specific location.
+4. Read both profile files after setup. Apply only the layers selected above. Check independently when changing projects; one project's migration says nothing about another.
 
-The invitation to send texts and the record proposal appear only when the person asks for the text itself: to write, rewrite or check it. If the skill runs as a rule inside other work (code, design, setup, answering a question), the voice files are read and applied, but the reply has neither the invitation nor the proposal.
+New profiles use [../assets/user.md](../assets/user.md) and [../assets/project.md](../assets/project.md). Both exist even when no preferences are known. Keep the explicit unconfigured note instead of inventing a voice. If setup cannot finish, disclose which layer is unavailable. An unambiguous existing legacy profile can be read without changing it while migration is blocked; do not choose silently between conflicting profiles or claim successful initialization.
 
-## No personal file
+## Metadata and contents
 
-In the first task with text where `~/.agents/voice.md` does not exist, add one line to the reply, in the person's language:
+Keep this frontmatter at the start of each file; the helper validates these three fields:
 
-> If you send me 2–3 of your texts, I'll write down how you write and will write closer to you from then on.
->
-> Если пришлёшь 2–3 своих текста, я выпишу, как ты пишешь, и дальше буду писать ближе к тебе.
+```yaml
+schema_version: 1
+scope: user
+state: unconfigured
+```
 
-They sent texts: draft the file in the format below from what the texts show, and show it whole. Record only the items the person confirmed.
+Use `scope: project` in a project profile. Keep field names and values unchanged across languages; write the body and headings in the user's language. States are `unconfigured` (no confirmed rules), `imported` (legacy content preserved without inventing confirmation), and `configured` (confirmed preferences). Do not mark an entire imported profile confirmed merely because one new rule was approved. Schema version tracks structure, independently of the skill release.
 
-They declined or said nothing: work by the general rules. Do not add the line again in this task.
+Keep personal examples and project policy separate. Do not duplicate every general rule in each file. Preserve existing dates and examples; never invent their provenance. Update the unconfigured note and state when the first confirmed preference is added.
 
-## End of a task: the record proposal
+## Initial personalization
 
-If in the task the person corrected your text or rejected a wording, the task's last message ends with a record proposal. It consists of:
+If setup just created an unconfigured user profile and writing itself is the task, optionally offer once: send 2–3 texts to propose personal writing rules. Do not repeat this on later calls merely because the profile is still unconfigured. No invitation is needed during nested design/development work. Explicit requests to learn a voice work in either context.
 
-1. the line "Record in the voice?" (in the person's language);
-2. one to three records, each as: layer (personal or product), section, record text with the date;
-3. for a record that contradicts one already written: the date and a quote of the old record and the question "Replace?";
-4. the line "Reply 'yes', 'no', or which ones to record".
+When samples arrive, show the proposed rules and their target profile before saving. Examples reveal possible preferences, not permission to persist them. Declining or ignoring the invitation does not block the text task.
 
-Until the person answers, the voice files do not change. After "yes", write exactly what was proposed into the named section; if a replacement was agreed, delete the old record. Partial consent: only the named records.
+## Record a lasting correction
 
-A correction goes into the proposal when it will outlive this text and apply to another text on the same subject: how the person names things, what tone they take, which words they dislike. A correction that depends on this text (not enough space, a different length, a one-off fact) does not. If all corrections in the task are like that, there is no proposal.
+Distinguish a reusable preference from a correction to this one text. A one-off fact, length limit or alternate phrase does not automatically become a rule.
+
+For a reusable correction, propose only the useful records, normally one to three. Show each record's exact wording, target profile, section, date and a short source such as “confirmed wording preference”. Ask which records to save. Write only after agreement, including partial agreement; silence and an ordinary correction are not consent. An explicit “remember this rule” already authorizes the exact rule if its scope and wording are clear.
+
+If a record contradicts an existing one, show the old and proposed wording and confirm the replacement before removing the old rule. Keep unrelated records. After consent, re-read the file to avoid overwriting concurrent edits, save precisely the agreed change, and verify it. A request to remember a preference is handled even inside another skill; do not turn a routine nested edit into an unsolicited interview.
+
+Store short dated records rather than whole conversations. For example, an invented project preference: “Address customers formally in Russian. Confirmed by the user, 2026-01-12.” Do not put private samples in the public skill, tests or release notes.
 
 ## Consolidation
 
-For a section with more than 15 records, propose consolidating: similar records become one rule with one or two examples. Show before and after; write after "yes".
-
-## Personal file format
-
-```markdown
-# Voice: <name or handle>
-
-## How I write
-<rule>. "<before>" → "<after>". <YYYY-MM-DD>
-
-## My words
-I use: <words>
-I don't use: <word> (instead: <word>)
-
-## Rejected: do not offer
-<what the agent offered> → "<the person's words>", <YYYY-MM-DD>
-
-## Samples
-> <a short piece of the person's text>
-```
-
-An invented example:
-
-```markdown
-# Голос: Анна
-
-## Как я пишу
-Говорю от себя, а не безлично. «Проводится анализ обращений» → «Я разбираю обращения». 2026-04-02
-Цифры вместо оценок. «Стало заметно быстрее» → «Ответ приходит за 2 часа вместо дня». 2026-04-10
-
-## Мои слова
-Пользуюсь: созвон, бэклог, «поехали дальше»
-Не пользуюсь: митинг (вместо: созвон), кейс в значении «случай»
-
-## Отклонено: не предлагать
-Вступление «В современном мире продуктовой разработки» → «никогда так не начинаю», 2026-04-02
-
-## Образцы
-> Три недели мы спорили о кнопке. Выиграла та, которую никто не предлагал.
-```
-
-## Product file format
-
-```markdown
-# Product voice: <product>
-
-## Audience and tone
-Form of address (formal / informal), tone, what never happens.
-
-## Terms
-<canonical name>, not "<synonym>"
-
-## Buttons and messages
-<rule>
-
-## Rejected: do not offer
-<what> → "<words>", <YYYY-MM-DD>
-```
-
-An invented example:
-
-```markdown
-# Product voice: Ledger
-
-## Audience and tone
-Formal address. Calm, no exclamation marks, no jokes in errors.
-
-## Terms
-account, not "profile"
-transfer, not "transaction"
-
-## Buttons and messages
-A button names the action with a verb: "Save", "Delete account".
-An error says what happened and what to do: "The transfer failed. Check the card number."
-
-## Rejected: do not offer
-"Oops! Something went wrong" → "we don't apologize with smileys", 2026-05-20
-```
+When a section grows beyond 15 records, propose merging redundant rules with one or two examples. Show before and after and save only the agreed consolidation. Mechanical schema migration is not permission to rewrite the rules.

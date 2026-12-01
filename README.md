@@ -60,7 +60,7 @@ flowchart LR
 | `design-slides` | "Make a pitch deck from this doc" · "Fix this deck, it looks generated" | Story first, one claim per slide, style from your template or brand, numbers checked against sources, export checked before you get it |
 | `figma-plugin-api-rules` | nothing, it loads on its own | Real Plugin API failures and the way around each one. Loads before the agent writes anything into your file |
 | `figma-fix-variable-bindings` | "Variables on this page are detached, fix them" | Finds detached, orphaned and hardcoded values, shows you a report, and rebinds only after you approve it |
-| `writing-texts` | "Rewrite this so it sounds like a person" · "Check the button labels" | Plain words instead of formulaic ones, in Russian and English: interface text, docs, articles, slides. Learns how you write from your corrections, with your consent, in `~/.agents/voice.md` |
+| `writing-texts` | "Rewrite this so it sounds like a person" · "Check the button labels" | Clear prose in any language: interface text, docs, articles, slides. Separate user and project voices in `~/.voice/user.md` and `<project>/.voice/project.md`; saves preferences with consent |
 
 Every skill has a `SKILL.md` and topic files. Some of those make up the Plugin API pack:
 components and variants, instances, layout and geometry, text and fonts, variables and modes,
@@ -288,6 +288,25 @@ name gets in the way of nothing.
 
 Button labels and interface text go through `writing-texts`. If you already have a writing skill of
 your own, keep using it instead.
+
+## Writing voices and upgrades
+
+`writing-texts` keeps personal writing preferences in `~/.voice/user.md` and the product's
+voice in `<project>/.voice/project.md`, independently of the agent. Personal messages use the
+user voice; UI and product documentation use the project voice without borrowing personal tone.
+Agent instructions, machine prompts, code and ordinary assistant replies do not trigger voice setup.
+
+On the first eligible task, including copy written inside design work, the skill creates both
+profiles if needed. A profile with no confirmed preferences explicitly stays unconfigured.
+New preferences are saved with consent; creating a file does not invent a writing style.
+Outside a project, only the user profile is needed. The helper requires Python 3.9 or later.
+
+After updating the skill, its next eligible invocation checks each profile's schema. It preserves
+existing `~/.agents/voice.md` and `<project>/.claude/voice.md` contents in the new locations,
+keeps local backups, and replaces existing old paths with compatibility symlinks. Conflicting
+files are shown for review instead of silently merged. Package download alone does not run a
+migration, and each project is checked separately. A fresh skill load may be needed in an
+already running session. No private hook or second agent installation is required.
 
 ## 🤖 Other agents, and installing by hand
 

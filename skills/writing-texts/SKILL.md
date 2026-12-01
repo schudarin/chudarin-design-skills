@@ -1,27 +1,32 @@
 ---
 name: writing-texts
-description: Write, rewrite, or review Russian and English prose so it reads as written by a person, not a model. Use for requests to make text more human, simplify language, remove formulaic writing, or edit articles, notes, docs, UI copy, presentations, and Figma text. Covers drafting and language review without a separate editing skill. Also use when the user corrects the agent's wording, says how they write or how their product speaks, or asks to remember a writing preference. Also load it before the first draft of any document or message other people will read as part of other work — a spec, a task statement, a ticket, a summary, a message the person will send — even when the request is about the work and not the text.
+description: Write, rewrite, or review human-facing prose in any language — articles, letters, messages on the user's behalf, UI copy, product docs, specs, tickets, and slides. Use to simplify language, remove formulaic phrasing, or remember an explicit personal or product writing preference. Also load for human-facing copy inside design or development work. Do not load merely for routine assistant replies or for editing agent instructions (SKILL.md, AGENTS.md, CLAUDE.md), machine prompts, code, or configuration. In mixed files, apply only to the requested human-facing prose.
 ---
 
 # Writing texts
 
-A common layer that holds for any text, in Russian and in English. The place sets the register: a blog post is warm and in the first person; interface text is short and neutral. The rules below apply in both.
+Write clear human-facing prose in any language. Match the register to the purpose: keep the author's own position in authored text and the project's register in product copy. Language-specific examples below are examples, not a restriction to Russian and English. Apply spelling, punctuation and forms of address to the actual language; preserve literal technical values.
 
-To the user, write as to a colleague who knows the subject but has not followed the work. In project docs, follow their register; by default it is neutral. In authored text, keep the author's own position. No separate skill is needed to check clarity and formulaic phrasing.
+## Scope check
+
+Check the target before reading or creating voice profiles. If it consists only of agent instructions, machine prompts, code, configuration or an ordinary assistant reply, stop this skill's workflow. Do not initialize profiles or humanize those materials, even if an external hook forced this skill to load. A Markdown extension alone does not make a file human-facing prose. In mixed files, process only the requested prose; keep surrounding instructions and syntax exact.
 
 ## Files
 
 | File | When to read |
 |---|---|
-| [references/voice.md](references/voice.md) | before the first text in a task; how the voice files work and when to propose a record |
+| [references/voice.md](references/voice.md) | before the first eligible text or explicit request to remember a preference; profile setup, routing and consent |
+| [references/migration.md](references/migration.md) | a pending migration, conflict, unsupported schema or setup failure |
 | [references/articles.md](references/articles.md) | writing or reworking an article, a guide, a title, a summary or a translation |
-| [references/editing-patterns.md](references/editing-patterns.md) | a detailed pass for formulaic phrasing, RU and EN examples |
+| [references/editing-patterns.md](references/editing-patterns.md) | a detailed pass for formulaic phrasing |
 
-## The person's and the product's voice
+## Start an eligible task
 
-Before any text, read `~/.agents/voice.md` (the person's voice) and `<project>/.claude/voice.md` (the product's voice), if they exist. Interface text and product docs follow the product's voice; authored text follows the person's voice; both override the general rules below.
+Read `references/voice.md`. Resolve the actual user home and project root, then run the bundled `scripts/voice_profiles.py` inspection. Apply safe pending initialization or migration as described there, including when this skill is called inside another skill. Both `~/.voice/user.md` and `<project>/.voice/project.md` must exist for an eligible project task; outside a project initialize only the user profile. Never invent preferences to fill them. Report a setup failure instead of claiming they are ready.
 
-A voice correction is recorded only in these two files, through the record proposal in `references/voice.md` — never in the host's memory or a project notes file. A memory note is not read by the next agent that opens the voice files, and it skips the person's yes.
+Read the applicable profile contents after setup. Authored text uses the user voice plus relevant project names and terms. Product copy uses the project voice and general rules, with no personal-style fallback. Specs, tickets and reports use clear project language unless explicitly authored. The current request overrides stored preferences without silently updating them.
+
+Record lasting corrections only in the appropriate voice profile, through the consent process in `references/voice.md`; do not substitute host memory or project notes. When delegating an eligible text task, pass the resolved home, project root and applicable profile paths so the same startup check runs in that context.
 
 ## The thing, not the category
 
@@ -66,7 +71,7 @@ Choose the mode by the request; if `mode:author`, `mode:edit` or `mode:detect` i
 - **Rewrite (`edit`).** Work on the author's latest version, including their manual edits. Edit right away within the allowed scope; leave clear passages alone. Return the text and, if useful, name the changes briefly.
 - **Review (`detect`).** When asked to check or to suggest first, give the exact place, the problem and a fix. Separate language errors from meaning suggestions and matters of taste. Do not rewrite the whole text and do not pad the notes to a fixed number.
 
-After the author chooses, apply what was agreed; do not bring back a rejected edit in other words. Change a file only when asked to change the file; otherwise return the text in the reply.
+After the author chooses, apply what was agreed; do not bring back a rejected edit in other words. Change the requested text file only when asked; otherwise return the text in the reply. Profile initialization and safe migration are part of eligible task setup; adding preferences still requires the consent described in `references/voice.md`.
 
 "Put it all together" means assembling the current fragments with the accepted replacements and reorderings. Do not start another unrequested edit and do not return an old version of a neighboring paragraph. Ask separately about any ambiguity that blocks the assembly.
 

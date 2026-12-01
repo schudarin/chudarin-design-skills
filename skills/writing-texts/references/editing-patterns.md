@@ -51,7 +51,9 @@ One short emphasis, a deliberate repetition, a professional term or a real contr
 34. **Formatting heavier than the content.** Lists instead of two connected sentences, headings over every short paragraph, dividers between all parts. Match the formatting to the content.
 35. **Mixed quotation marks.** Bring them to the convention the text uses («ёлочки» in Russian prose, "curly" in English). In technical examples use straight quotes; do not change code or literal values.
 
-## Assistant replies
+## Accompanying editorial replies
+
+Use these checks when explaining a requested text edit. They do not trigger the skill or profile setup for ordinary assistant replies.
 
 36. **Stock opening and closing.** "Certainly", "Great question", "Happy to help", «обращайся, если что». Start with useful content and stop when the task is done.
 37. **Flattery instead of a response.** "You're absolutely right" before every answer. Answer on substance; explain agreement or disagreement when it matters.

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "chudarin",
-      "description": "Skills for agents that design and write: plan flows, audit a design system, design screens, make presentations with a story first and numbers checked against sources, write to the Figma Plugin API without silent failures, repair detached variable bindings, write text in Russian and English that doesn't read as generated and follows your voice.",
+      "description": "Skills for agents that design and write: plan flows, audit a design system, design screens, make presentations with a story first and numbers checked against sources, write to the Figma Plugin API without silent failures, repair detached variable bindings, write clear text in any language with separate user and project voices.",
       "source": "./",
       "category": "design"
     },
