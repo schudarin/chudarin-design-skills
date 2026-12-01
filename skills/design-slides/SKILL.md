@@ -7,7 +7,7 @@ description: Use when creating, restyling, reviewing, or editing a presentation,
 
 A deck built on defaults is recognized at once: every slide on one template, the main point given the same weight as the minor ones, no product in sight, placeholders instead of data, an export nobody opened. This skill puts the story before the layout, takes the style from the person or the company, and checks the deck in the form it will be sent in.
 
-Text on slides follows the `writing-texts` skill, with the person's and the product's voice. The deck's state lives in `<project>/.claude/slides/<deck>.md`, one file per deck (format in `references/story.md`).
+Text on slides follows the `writing-texts` skill, with the person's and the product's voice. The deck's state lives in `<project>/.design/slides/<deck>.md` (legacy fallback: `<project>/.claude/slides/<deck>.md`), one file per deck (format in `references/story.md`).
 
 ## Which branch
 

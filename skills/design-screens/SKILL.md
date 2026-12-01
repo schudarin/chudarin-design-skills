@@ -9,10 +9,10 @@ description: "Use when designing, building, or changing a product screen, flow, 
 
 The process is universal. Everything product-specific is discovered in the project, never assumed.
 
-First action, every time: read `<project>/.claude/design.md`. No file → follow `references/setup.md`.
+First action, every time: read `<project>/.design/design.md` (legacy fallback: `<project>/.claude/design.md`). No file → follow `references/setup.md`.
 If its first line is `# Design — index`, the repository holds several products: match the task to one row
 of the index — by the Figma file key in the request first, then by the row's task markers. Exactly one
-match → the product file it names (`design/<slug>.md`) is `design.md` for the rest of this run. Zero or
+match → the product file it names (`<slug>.md` in `.design/`, or legacy `design/<slug>.md` in `.claude/`) is `design.md` for the rest of this run. Zero or
 more than one → ask which product in a single line and wait. Format of the index: `references/state.md`.
 
 ### Medium and mode
@@ -76,7 +76,7 @@ Every step re-reads the whole session, and a compacted session loses detail: dec
 
 - **Work that won't fit one session is planned per session.** With `superpowers` installed, its `writing-plans` makes the plan file: tasks sized so each session closes its own, checked off as they land. Without it, the same task list lives under "In progress" in `design.md`. Tell the user the split in one line: "this is three sessions: 1) …, 2) …, 3) …".
 - **A compaction is the signal to restart.** When the session shows the host's note that it continues from a previous conversation that ran out of context (Claude Code: "This session is being continued from a previous conversation…"), say in one line that the context was compacted and details may be lost, and offer a new session with the start line below.
-- **The start line** names the task and three sources: `design.md`, the plan file if there is one, and the digest of this session — the user's messages verbatim and the agent's last reply to each, from the host's session log. Get this session's id with `python3 <this skill's folder>/scripts/session-digest.py --current-id`, then write: "Continue <task>. Read `<project>/.claude/design.md`, <plan path>, and `python3 <this skill's folder>/scripts/session-digest.py <id>`."
+- **The start line** names the task and three sources: `design.md`, the plan file if there is one, and the digest of this session — the user's messages verbatim and the agent's last reply to each, from the host's session log. Get this session's id with `python3 <this skill's folder>/scripts/session-digest.py --current-id`, then write: "Continue <task>. Read `<project>/.design/design.md` (or the legacy `<project>/.claude/design.md` path in use), <plan path>, and `python3 <this skill's folder>/scripts/session-digest.py <id>`."
 
 The digest reads Claude Code's logs in `~/.claude/projects`. In another host it finds nothing; there the new session starts from `design.md` and the plan alone.
 
@@ -133,7 +133,7 @@ Use the [medium and mode](#medium-and-mode) selected at the start. Draft runs st
 | 3 | Agent builds: intent in words, then the build in the medium, then self-critique and a revision pass |
 | 4 | Four checks from `references/checks.md`, before the user sees it — the Accuracy pass re-reads the same rules as criteria |
 | 5 | Show the user. A "no" to a version, an element or an approach goes to `design.md` › Rejected in the user's words before the next build |
-| 6 | User finishes it: by hand in Figma, in words on a prototype. The approved state becomes the saved one: a row in `design.md` › Approved (screen, where, date) with its screenshot in `.claude/design-shots/`, and the task's line leaves In progress |
+| 6 | User finishes it: by hand in Figma, in words on a prototype. The approved state becomes the saved one: a row in `design.md` › Approved (screen, where, date) with its screenshot in `.design/shots/` (or `.claude/design-shots/` on a legacy layout), and the task's line leaves In progress |
 
 Step 6 is the norm, not an exception — expect the user to finish the screen: by hand in Figma, in words on a prototype or in code.
 
@@ -188,12 +188,14 @@ In Codex, choose the model and reasoning effort for the work each agent will do.
 
 Follow an explicit model choice from the user. If the active chat has the right model and effort, work there unless the review calls for an independent critic. Otherwise, delegate the relevant task with both model and effort set on the new agent. With a fresh context, pass the brief and source paths or links. Give a visual reviewer both views at the same size and in the same state. If the host cannot dispatch the requested model, tell the user which setting to select in the chat.
 
-On Claude Code and other hosts, use the existing model tiers.
+On Claude Code, Antigravity, and other hosts, use the host's model tiers.
 
-| Task type | Model tier |
-|---|---|
-| Composition, critique, synthesis | the strongest reasoning model available to the host |
-| Mechanics: variables, text styles, clones, renames, moves | a cheaper, faster model — no design judgment is involved |
+| Task type | Model tier | Antigravity subagent `Model` |
+|---|---|---|
+| Composition, critique, synthesis, visual fidelity checks | the strongest reasoning model available to the host | `pro` (or `inherit` if the chat already uses the strongest model) |
+| Mechanics: variables, text styles, clones, renames, moves | a cheaper, faster model — no design judgment is involved | `flash` (or `flash_lite` for trivial batches) |
+
+In Antigravity, subagents take a `Model` tier rather than a reasoning-effort flag; the active chat's model and reasoning level are set in the UI. If the active chat runs on a faster model, delegate design, critique, or visual fidelity work with `Model: "pro"` — or stop and ask the user to switch the chat model if `pro` is unavailable or the work stays in the main chat.
 
 If the model you need is unavailable — limit, outage, missing access — stop and ask before switching, not after. Disclosing a swap once it's done isn't the same as asking first: by the time there's something to disclose, the hour is already spent on the wrong tool.
 
