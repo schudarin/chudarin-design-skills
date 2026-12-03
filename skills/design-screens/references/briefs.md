@@ -18,7 +18,7 @@ Baseline failure: a brief mandated an identical tab bar across three requested l
 and got three variants that differed everywhere except the navigation. The defect was never in an
 agent's judgment; it was in what the brief handed the agent to judge
 with. A checklist that sits as prose beside the template gets read once and forgotten by the time
-the template is actually being filled in. So the ten checks below are not a list to consult —
+the template is actually being filled in. So the eleven checks below are not a list to consult —
 they are blank slots built into the "ready to send" template itself. A slot still holding `[ ]`
 is visibly not done, the same way an unrun check in `checks.md`'s critic prompt defaults to
 FIX-FIRST rather than a silent pass.
@@ -26,7 +26,7 @@ FIX-FIRST rather than a silent pass.
 ## The designer brief — eight blocks
 
 Each block below is explained with a filled example. The actual copy-paste template, with the
-ten self-checks embedded at the block each one governs, follows in the next section.
+eleven self-checks embedded at the block each one governs, follows in the next section.
 
 1. **Role and prior failure.** State who the agent is; if a previous attempt at this exact screen
    was rejected, say so plainly, including the reason if known — and separately, pull any
@@ -72,7 +72,8 @@ ten self-checks embedded at the block each one governs, follows in the next sect
    its own markup, function or component — never typed in or eyeballed, even "just this once." For each affected
    state or interaction, open the topic file routed by `ux-rules.md`. Put the applicable rule in
    the brief with the user action and expected result the critic will check. If the read is
-   truncated, reopen the relevant section before building.
+   truncated, reopen the relevant section before building. Carry the default-tells guard in both
+   draft and design modes so builders do not ship default AI scaffolding when step 4 does not run.
    *Example: "Every fill is a variable from the 'color' collection. Every text layer uses an
    existing text style. If neither exists for what you need, say so instead of typing a value."*
 
@@ -100,7 +101,7 @@ ten self-checks embedded at the block each one governs, follows in the next sect
 
 Use the medium selected in `SKILL.md`. Resolve the Figma/code choices below while filling the
 brief and remove the unused branches before sending; the builder receives one concrete brief.
-Keep variants-only lines only when the selector above permits variants. Retain all ten self-checks.
+Keep variants-only lines only when the selector above permits variants. Retain all eleven self-checks.
 
 ```
 ## 1. Role and prior failure
@@ -172,6 +173,12 @@ pattern to clone → variable/text style or token → create), with the never-cu
   [ ]
 SELF-CHECK 10 — were all matching topic files read, including accessibility, and does each
 applicable rule have a user action and an expected result for the critic?
+  [ ]
+
+Default-tells guard (applies in draft and design modes; full list in references/checks.md › Product style):
+Write headings, labels and metadata in plain sentence case separated by spacing or natural punctuation (commas, prepositions). Use a default tell — all-caps letter-spaced labels, middots (`·`), bullet glyphs (`•`), decorative coloured dots before headings or labels, bulleted lists where spacing or bold lead-ins suffice, `01/02` section numbers, contrasting serif/italic heading accents, mono outside data, frosted blur, or nested cards — only when `design.md` or the user's request names it explicitly.
+Default tells explicitly named in design.md or the user's request: [none / list each verbatim]
+SELF-CHECK 11 — is the default-tells guard above present and the "explicitly named" line filled ("none" when absent), even in draft mode?
   [ ]
 
 ## 6. Screen content
