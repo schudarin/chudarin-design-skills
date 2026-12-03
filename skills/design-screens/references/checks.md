@@ -97,7 +97,9 @@ Separately: tells of a screen built on defaults. A tell is a reason to check a d
 error. One that `design.md` or the user chose stays. A tell the agent added with no reason in the
 content or the style is a finding:
 - an accent word in a heading set in a contrasting serif or italic;
-- all-caps letter-spaced labels above headings;
+- all-caps letter-spaced labels (kickers above headings, micro-tags, category caps);
+- middots (`·`) or bullet glyphs (`•`) joining headings, labels, tags or metadata, and decorative coloured dots before headings or labels;
+- bulleted lists where plain lines, spacing or bold lead-ins already carry the structure;
 - section numbers (01, 02…) above sections;
 - frosted-glass blur on bars and overlays;
 - three equal cards for a list of steps;
