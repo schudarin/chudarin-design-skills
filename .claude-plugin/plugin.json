@@ -1,13 +1,25 @@
 {
   "name": "chudarin",
   "version": "1.7.0",
-  "description": "Skills for agents that design and write: plan flows, audit a design system, design screens, make presentations with a story first and numbers checked against sources, write to the Figma Plugin API without silent failures, repair detached variable bindings, write clear text in any language with separate user and project voices.",
+  "description": "Design skills for AI agents across Figma, HTML prototypes and product code: plan user flows, audit a design system in Figma or code, design screens with Draft/Design modes and a read-only critic, build and fix presentations with verified numbers, avoid silent Figma Plugin API failures, repair detached variable bindings, and write clear text in any language with separate user and project voices.",
   "author": {
     "name": "Sergey Chudarin",
     "url": "https://chudarin.com"
   },
   "repository": "https://github.com/schudarin/chudarin-design-skills",
-  "homepage": "https://chudarin.com",
+  "homepage": "https://skills.chudarin.com",
   "license": "MIT",
-  "keywords": ["figma", "figma-plugin-api", "design-systems", "design-tokens", "skills", "writing", "presentations"]
+  "keywords": [
+    "design-skills",
+    "ai-agents",
+    "figma",
+    "figma-plugin-api",
+    "html-prototypes",
+    "product-code",
+    "design-systems",
+    "design-tokens",
+    "presentations",
+    "writing",
+    "skills"
+  ]
 }

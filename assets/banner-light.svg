@@ -24,15 +24,15 @@
     <line x1="760" y1="300" x2="1280" y2="300"/>
     <line x1="760" y1="340" x2="1280" y2="340"/>
   </g>
-  <text x="72" y="150" font-size="52" font-weight="700" fill="#1B1B1F" letter-spacing="-1">chudarin-design-skills</text>
-  <text x="72" y="200" font-size="24" fill="#6B6B75">A design agent for Figma</text>
+  <text x="72" y="144" font-size="52" font-weight="700" fill="#1B1B1F" letter-spacing="-1">chudarin-design-skills</text>
+  <text x="72" y="194" font-size="22" fill="#6B6B75">Design skills for AI agents. Figma, prototypes and code.</text>
   <g font-size="15" font-weight="600">
-    <rect x="72" y="238" width="118" height="34" rx="17" fill="#ECEAE4"/>
-    <text x="131" y="260" text-anchor="middle" fill="#1B1B1F">Claude Code</text>
-    <rect x="202" y="238" width="80" height="34" rx="17" fill="#ECEAE4"/>
-    <text x="242" y="260" text-anchor="middle" fill="#1B1B1F">Codex</text>
-    <rect x="294" y="238" width="106" height="34" rx="17" fill="#ECEAE4"/>
-    <text x="347" y="260" text-anchor="middle" fill="#1B1B1F">Figma MCP</text>
+    <rect x="72" y="232" width="120" height="34" rx="17" fill="#ECEAE4"/>
+    <text x="132" y="254" text-anchor="middle" fill="#1B1B1F">Claude Code</text>
+    <rect x="204" y="232" width="80" height="34" rx="17" fill="#ECEAE4"/>
+    <text x="244" y="254" text-anchor="middle" fill="#1B1B1F">Codex</text>
+    <rect x="296" y="232" width="110" height="34" rx="17" fill="#ECEAE4"/>
+    <text x="351" y="254" text-anchor="middle" fill="#1B1B1F">Antigravity</text>
   </g>
 
   <!-- frame being designed -->
@@ -53,7 +53,7 @@
     <rect x="835" y="319" width="10" height="10"/><rect x="1055" y="319" width="10" height="10"/>
   </g>
 
-  <!-- bound variables -->
+  <!-- bound tokens -->
   <g font-size="14" font-weight="600">
     <line x1="1038" y1="152" x2="1100" y2="118" stroke="#6B6B75" stroke-dasharray="4 4"/>
     <rect x="1100" y="100" width="136" height="36" rx="8" fill="#FFFFFF" stroke="#DAD8D1"/>
@@ -71,6 +71,6 @@
   <g transform="translate(1100 272)">
     <circle cx="12" cy="12" r="12" fill="#14AE5C"/>
     <path d="M6.5 12.5l3.5 3.5 7-7.5" fill="none" stroke="#F7F6F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="32" y="17" font-size="14" fill="#6B6B75">bindings checked</text>
+    <text x="32" y="17" font-size="14" fill="#6B6B75">checks passed</text>
   </g>
 </svg>
