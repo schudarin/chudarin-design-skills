@@ -48,9 +48,9 @@ const gradientPaint = {
   gradientTransform: [[1, 0, 0], [0, 1, 0]],
   gradientStops: [
     { position: 0, color: { r: 0.95, g: 0.95, b: 0.92, a: 1 },
-      boundVariables: { color: { type: 'VARIABLE_ALIAS', id: 'VariableID:3:28' } } },
+      boundVariables: { color: { type: 'VARIABLE_ALIAS', id: 'VariableID:1:1' } } },
     { position: 1, color: { r: 0.95, g: 0.94, b: 0.92, a: 1 },
-      boundVariables: { color: { type: 'VARIABLE_ALIAS', id: 'VariableID:4:19' } } },
+      boundVariables: { color: { type: 'VARIABLE_ALIAS', id: 'VariableID:1:2' } } },
   ],
 };
 node.fills = [gradientPaint];
@@ -129,8 +129,8 @@ iconVector.strokes = [bindColor(iconAccentVar)]; // may coincide with the fill's
 
 // ✅ RIGHT — check against the neighbouring text's actual binding
 const labelNode = variant.findOne(n => n.name === 'Label' && n.type === 'TEXT');
-const labelVarId = labelNode.fills[0].boundVariables.color.id; // e.g. 'VariableID:2:54' = text/inverse
-const matchingIconVar = await figma.variables.getVariableByIdAsync('VariableID:3:22'); // icon/inverse — the same role suffix
+const labelVarId = labelNode.fills[0].boundVariables.color.id; // e.g. 'VariableID:2:1' = text/inverse
+const matchingIconVar = await figma.variables.getVariableByIdAsync('VariableID:2:2'); // icon/inverse — the same role suffix
 iconVector.strokes = [bindColor(matchingIconVar)];
 ```
 
@@ -183,7 +183,7 @@ _Core: full text — `../SKILL.md`._
 
 ### check-collection-modes-before-normalising-onto-a-flavour-named-variable
 
-**Principle:** Before "normalising" a token muddle onto a variable with a brand/flavour in its name (`BRD1/…`, `BRD2/…`, `Brand X/…`), check which collections both sides come from and how many modes they have. The typical layout in a multi-brand file: there is a **multi-mode** collection (`Brand` with a mode per flavour) and there are **single-mode** variables in the design system named after a flavour (`BrandA/Theme/Primary`). Their values coincide, so by colour they're indistinguishable — but the first switches with the frame and the second is nailed down forever. The intuition "bring everything to the variable with the right brand in the name" leads exactly the wrong way: it freezes the flavour.
+**Principle:** Before "normalising" a token muddle onto a variable with a brand/flavour in its name (`BrandA/…`, `BrandB/…`, `Brand X/…`), check which collections both sides come from and how many modes they have. The typical layout in a multi-brand file: there is a **multi-mode** collection (`Brand` with a mode per flavour) and there are **single-mode** variables in the design system named after a flavour (`BrandA/Theme/Primary`). Their values coincide, so by colour they're indistinguishable — but the first switches with the frame and the second is nailed down forever. The intuition "bring everything to the variable with the right brand in the name" leads exactly the wrong way: it freezes the flavour.
 **Symptom:** after "tidying the tokens" the screen stops switching to another brand as a whole — some nodes change colour, some stay on the old one. At the moment of the edit everything looks perfect, because the active mode matches the baked-in flavour; the discrepancy shows only to whoever switches the mode (or to the developer of another flavour altogether).
 **Pattern:** for each candidate variable resolve `variableCollectionId` → `getVariableCollectionByIdAsync` → look at `modes.length`. Separately read `explicitVariableModes` on the root frame and its ancestors: if the frame pins the collection to a specific mode, then **the multi-mode variable is the right target**, and the flavour-named single-mode ones must be moved onto it, not the other way round.
 ```js

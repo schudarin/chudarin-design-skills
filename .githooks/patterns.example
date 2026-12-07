@@ -1,4 +1,6 @@
-# One perl regex per file, single line. Copy to patterns.local (git-ignored) and
-# add your own employer/client names, project code names and Figma file keys.
-# The generic part below is always applied in addition to patterns.local.
+# One Python regex per line (lines are combined with OR, case-insensitive, UTF-8).
+# Copy to patterns.local (git-ignored) and add your own employer/client names,
+# private repository names, project codenames, local usernames/hostnames, and
+# Figma file key prefixes. Generic leak rules always run in .githooks/guard.py.
 acme|internal-codename
+my-private-repo|my-hostname

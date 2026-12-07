@@ -47,8 +47,8 @@ Models: default from the skill
 
 ## Signature traits
 Radius 0 on fields and buttons — this is the style, not an unfinished corner.
-Guest sign-in as a table row, not a button — a recognized pattern, not a missing CTA.
-Orange only on live/dynamic values, never on buttons.
+Secondary actions appear as plain table rows, not outlined buttons — a recognized pattern, not a missing CTA.
+Amber is used only on pending transactions, never on buttons.
 
 ## Approved
 | Screen | Where | Screenshot | Date |
@@ -56,8 +56,8 @@ Orange only on live/dynamic values, never on buttons.
 | Accounts — list | Accounts page, frame "Accounts/List" | design-shots/accounts-list-2026-01-14.png | 2026-01-14 |
 
 ## Rejected — do not suggest again
-Rounded 52px controls on Accounts → "the style is gone, this is from a different world", 2026-01-13
-ASCII texture on empty state → "ASCII isn't us, dither is closer", 2026-01-12
+Pill-shaped controls on Accounts → "breaks the sharp visual system of the app", 2026-01-13
+Illustrated mascot on empty state → "too playful for a finance app, keep empty states typographic", 2026-01-12
 
 ## In progress
 Transaction filters sheet — date range done, category picker next.

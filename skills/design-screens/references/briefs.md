@@ -32,14 +32,15 @@ eleven self-checks embedded at the block each one governs, follows in the next s
    was rejected, say so plainly, including the reason if known — and separately, pull any
    relevant lines from `design.md`'s `Rejected` section (verbatim, per `state.md`'s format), even
    when they concern a different screen. The two are not the same fact: an idea can be on record
-   as rejected product-wide without this exact screen ever having been attempted before. The
-   ASCII-texture idea was retried a round after the user had rejected it in words — the rejection
+   as rejected product-wide without this exact screen ever having been attempted before. An
+   empty-state mascot was retried a round after the user had rejected it in words — the rejection
    was on file, just never carried into the next brief. Silence on either line reads as "nothing
    to avoid," a different claim from "I checked."
    *Example: "You are a mobile screen designer working in Figma. A previous pass on this screen
-   was rejected — the user's words: 'the buttons all look the same, I can't tell what's
-   tappable.' Also on file in design.md's Rejected section: 'ASCII isn't us, dither is
-   closer' (empty-state texture) — do not propose ASCII texture here either."*
+   was rejected — the user's words: 'the primary and secondary actions look identical, nothing
+   reads as tappable.' Also on file in design.md's Rejected section: 'too playful for a finance
+   app, keep empty states typographic' (empty-state illustration) — do not propose an illustration
+   here either."*
 
 2. **Skills to load, minimal stack, in order.** For Figma, start with `figma-use` and
    `figma-plugin-api-rules`; a code task with no Figma calls loads neither. Name `writing-texts` and

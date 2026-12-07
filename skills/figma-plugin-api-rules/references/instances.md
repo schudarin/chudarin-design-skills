@@ -60,8 +60,8 @@ navItems.setProperties({ Selected: '7' });
 // ✅ after the swap — explicitly rewrite EVERY slot with the target values by known IDs
 navItems.setProperties({ Selected: '7' });
 const spec = [
-  { suffix: '12:34', props: { 'Label#47:0': 'Dashboard', State: 'Default' } },
-  { suffix: '12:34', props: { 'Label#47:0': 'Attachments', State: 'Selected', 'Accent bg': 'On' } },
+  { suffix: '12:34', props: { 'Label#10:0': 'Dashboard', State: 'Default' } },
+  { suffix: '12:35', props: { 'Label#10:0': 'Attachments', State: 'Selected', 'Accent bg': 'On' } },
   // ...the remaining slots
 ];
 for (const s of spec) {
@@ -114,14 +114,14 @@ _The same principle (appendChild/insertChild is blocked inside an instance bound
 navItems.insertChild(targetIndex, profilesClone); // Error: Cannot move node...
 
 // ✅ repurpose an existing spare slot in place
-const extraSlot = navItems.children.find(c => c.id.endsWith(';10:20')); // a duplicate "Settings"
+const extraSlot = navItems.children.find(c => c.id.endsWith(';12:36')); // a duplicate "Settings"
 const label = extraSlot.findOne(n => n.type === 'TEXT');
 label.characters = 'Profiles'; // a text override — not a structural mutation, always works
 
 const iconMaster = extraSlot.findOne(n => n.name === 'icon master component');
 const refIcon = referenceItem.findOne(n => n.name === 'icon master component');
-const targetIconKey = refIcon.componentProperties['Icon library#10:0'].value;
-iconMaster.setProperties({ 'Icon library#10:0': targetIconKey }); // instance-swap override
+const targetIconKey = refIcon.componentProperties['Icon library#10:2'].value;
+iconMaster.setProperties({ 'Icon library#10:2': targetIconKey }); // instance-swap override
 
 const chevron = extraSlot.findOne(n => n.name === 'Icon placeholder');
 if (chevron) chevron.visible = false; // a superfluous visual element — just hide it
@@ -151,9 +151,9 @@ inst.relativeTransform = [[-t[0][0], t[0][1], t[0][0]*inst.width + t[0][2]],
 **Pattern:** address by a stable feature (the node's name/text or a `setProperties` value), not by position; verify each clone separately; don't carry the index over from the first.
 
 ### instance-swap-setproperties-needs-id-not-key
-**Principle:** `setProperties({ 'Icon library#10:0': value })` on an INSTANCE_SWAP prop requires the imported component's **`.id`** (a value like `"12:34"`), not `.key` (the library hash key, like `"component-key-placeholder"`) — even when that same `.key` is present among the prop's `preferredValues`.
+**Principle:** `setProperties({ 'Icon library#10:2': value })` on an INSTANCE_SWAP prop requires the imported component's **`.id`** (a value like `"12:40"`), not `.key` (the library hash key, like `"component-key-placeholder"`) — even when that same `.key` is present among the prop's `preferredValues`.
 **Symptom:** `Error: in setProperties: Property value is incompatible with component property type` — while the component key itself is valid and visible in the same INSTANCE_SWAP prop's `preferredValues`, which masks the real cause (it seems the icon isn't supported, while the issue is the value format).
-**Pattern:** `const comp = await figma.importComponentByKeyAsync(key); iconWrapper.setProperties({ 'Icon library#10:0': comp.id })` — not `comp.key`. The script is atomic: an error at this step rolls back all previous mutations of the same call too (e.g. `State=Disabled` already set on other items) — on retry the whole set of changes must be re-included in one successful call, not only the failed line.
+**Pattern:** `const comp = await figma.importComponentByKeyAsync(key); iconWrapper.setProperties({ 'Icon library#10:2': comp.id })` — not `comp.key`. The script is atomic: an error at this step rolls back all previous mutations of the same call too (e.g. `State=Disabled` already set on other items) — on retry the whole set of changes must be re-included in one successful call, not only the failed line.
 
 ### nested-instance-id-flaky-right-after-page-switch
 **Principle:** `getNodeByIdAsync` on a deeply nested instance-override ID (format `I<id>;<suffix>;<suffix>;...`) may unpredictably return `null` on first access at the start of a script — even WITHOUT any preceding mutations in the same call, and even for an ID that resolves normally in a separate read-only call. The unreliability doesn't correlate predictably with nesting depth: in one run only a 3-level ID failed, in another only a 1-level one (both on the same page, with no switches between calls).
@@ -360,14 +360,14 @@ _Extends `detachinstance-cascades-to-instance-ancestors` above — a specific co
 ```js
 // ✅ RIGHT order
 const header = await figma.getNodeByIdAsync(headerId);
-header.setProperties({ 'Show tabs#10:0': true }); // while header is still an INSTANCE — works
+header.setProperties({ 'Show tabs#10:1': true }); // while header is still an INSTANCE — works
 let actionsGroup = header.findOne(n => n.name === 'actions group');
 actionsGroup = actionsGroup.detachInstance(); // header becomes a FRAME in cascade — but Show tabs is already applied
 
 // ❌ WRONG order — Show tabs is no longer available
 let actionsGroup = header.findOne(n => n.name === 'actions group');
 actionsGroup = actionsGroup.detachInstance(); // header became a FRAME
-header.setProperties({ 'Show tabs#10:0': true }); // TypeError or no-op — header is no longer an INSTANCE
+header.setProperties({ 'Show tabs#10:1': true }); // TypeError or no-op — header is no longer an INSTANCE
 ```
 
 ### actions-group-button-reorder-via-wrapper-only-detach
@@ -409,7 +409,7 @@ const falseIcon = xIconBox.clone();
 
 ### verify-mainComponentId-before-setproperties-vs-swap
 **Principle:** "A visually similar button treatment" ≠ "the same component". Before changing an instance via `setProperties` (a plan/task often phrases it as "just change the variant"), compare `instanceA.mainComponent.id` and `instanceB.mainComponent.id` — if the IDs match, `setProperties` is indeed enough; if they DIFFER (different component families with non-overlapping property keys, e.g. the text-button component/clear-link vs `button`/filled-primary), `setProperties` won't work at all (the properties simply don't exist on the instance) — you need `instance.swapComponent(newMain)` + a manual transfer of label/icon (the swap does NOT carry overrides across different property-key naming — see `swapcomponent-resets-nested-instance-overrides-to-master-defaults` above in this file).
-**Symptom:** the plan/brief describes the target state as "the same button component, just another variant" — to the eye both nodes look like variants of one button (same overall silhouette), but `mainComponent.id` shows two unrelated components; `setProperties` with the donor's property keys ("Style"/"Type"/"Text#22:0") is either a no-op or those keys simply don't exist on the current instance.
+**Symptom:** the plan/brief describes the target state as "the same button component, just another variant" — to the eye both nodes look like variants of one button (same overall silhouette), but `mainComponent.id` shows two unrelated components; `setProperties` with the donor's property keys ("Style"/"Type"/"Text#10:0") is either a no-op or those keys simply don't exist on the current instance.
 **Pattern:** before any "just change the button's variant/colour/size" — one read-only `use_figma` call comparing the `mainComponent.id` of the target node and the donor. Match → `setProperties`. No match → `swapComponent` + transfer by hand: (a) the visible text into the NEW property key, (b) the icon — keep the donor's original INSTANCE_SWAP glyph from BEFORE the swap if the icon's semantics (not just the button colour) must stay, rather than inheriting the new component's default icon.
 ```js
 const target = await figma.getNodeByIdAsync(targetId);
@@ -643,7 +643,7 @@ As a side effect it also solves another problem of the same case: semantically i
 
 ### swap-component-can-change-sublayer-nesting-depth-relative-id-suffix-not-stable
 **Principle:** `instance.swapComponent(newMaster)` changes the master component while keeping the instance's position/size (see `instance-child-remove-throws-use-swapcomponent-which-preserves-geometry` above), but does NOT guarantee the same inner structure / nesting depth between the old and new master — even for visually similar icons of one library. After the swap the relative sublayer-ID suffix (`I<instanceId>;<masterPath>`) may become longer/shorter if the new master has a different number of intermediate INSTANCE wrappers.
-**Symptom:** before the swap the glyph vector is addressed as `I<id>;10:20` (1 level of nesting: `check-circle > Icon`). After `swapComponent` to another component of the same library — the same relative path leads nowhere; the real glyph is now at `I<id>;10:20;10:20` (2 levels: the new master is itself wrapped in an intermediate INSTANCE of its own name — `x-circle > x-circle > Icon`). A script that hard-codes the old relative suffix for a follow-up mutation (e.g. recolouring `strokes`) addresses a non-existent/wrong node.
+**Symptom:** before the swap the glyph vector is addressed as `I<id>;10:21` (1 level of nesting: `check-circle > Icon`). After `swapComponent` to another component of the same library — the same relative path leads nowhere; the real glyph is now at `I<id>;10:22;10:23` (2 levels: the new master is itself wrapped in an intermediate INSTANCE of its own name — `x-circle > x-circle > Icon`). A script that hard-codes the old relative suffix for a follow-up mutation (e.g. recolouring `strokes`) addresses a non-existent/wrong node.
 **Pattern:** after any `swapComponent` to a component from a non-identical (even same-library) master — don't trust the old relative sublayer-ID pattern for follow-up edits. Do a separate read-only probe right after the swap (a recursive `describe(instance, depth)` over `CONTAINER_TYPES` returning id/type/fills/strokes of every VECTOR) and address the found IDs directly rather than constructing them by analogy with the old master.
 ```js
 const CONTAINER_TYPES = new Set(['FRAME','COMPONENT','COMPONENT_SET','INSTANCE','GROUP','SECTION','PAGE','BOOLEAN_OPERATION']);

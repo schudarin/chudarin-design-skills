@@ -1,3 +1,11 @@
 .DS_Store
 .githooks/patterns.local
 __pycache__/
+*.pyc
+.env
+.env.*
+.voice/
+.design/
+.claude/settings.local.json
+*.bak
+*.orig

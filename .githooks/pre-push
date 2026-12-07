@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Pre-push guard — FAIL CLOSED. Scans all outgoing commits before push.
+set -euo pipefail
+exec python3 "$(dirname "$0")/guard.py" pre-push

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-# Link check for skills/ — run from pre-commit on the STAGED tree. Blocks a
-# commit where a skill file names a rule (`### slug`) or a .md path that does
-# not exist. Names that look like slugs or paths but are not (third-party
-# skills, project files, CSS values) go in the IGNORE sets below.
-import os, re, subprocess, sys
+# Link check for skills/ — run from pre-commit / pre-push on the STAGED tree.
+# Blocks a commit where a skill file names a rule (`### slug`) or a .md path
+# that does not exist.
+import os
+import re
+import subprocess
+import sys
 
 IGNORE_SLUGS = {
     # third-party skills named in design-screens
@@ -11,6 +13,7 @@ IGNORE_SLUGS = {
     # CSS values, concept labels, layer names
     "repeating-linear-gradient", "hug-from-children", "children-fill-from-parent",
     "icon-logo-mark", "missing-on-figma",
+    "list-item-divider", "slot-placeholder",
 }
 IGNORE_PATHS = {
     # files that live in the user's project, not in this repo
@@ -20,17 +23,23 @@ IGNORE_PATHS = {
     "radius.md",
 }
 
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
-staged = set(git("ls-files").split("\n")) - {""}
+def git(*args, binary=False):
+    proc = subprocess.run(["git", *args], capture_output=True, check=True)
+    return proc.stdout if binary else proc.stdout.decode("utf-8")
+
+
+staged_bytes = git("ls-files", "-z", binary=True)
+staged = {p.decode("utf-8").replace("\\", "/") for p in staged_bytes.split(b"\x00") if p}
 md = sorted(f for f in staged if f.startswith("skills/") and f.endswith(".md"))
 text = {f: git("show", f":{f}") for f in md}
 skills = {f.split("/")[1] for f in md}
 heads = {l[4:].strip() for t in text.values() for l in t.split("\n") if l.startswith("### ")}
 
+
 def exists(base, p):
-    return os.path.normpath(os.path.join(base, p)) in staged
+    return os.path.normpath(os.path.join(base, p)).replace("\\", "/") in staged
+
 
 errors = []
 for f, t in text.items():
@@ -39,7 +48,7 @@ for f, t in text.items():
         s = m.group(1)
         if s not in heads and s not in skills and s not in IGNORE_SLUGS:
             errors.append(f"{f}: no rule named `{s}`")
-    for m in re.finditer(r"(?:`|\]\()([A-Za-z0-9_./-]+\.md)(?:`|\))", t):
+    for m in re.finditer(r"(?:`|\]\()([A-Za-z0-9_./-]+\.md)(?:#[A-Za-z0-9_-]+)?(?:`|\))", t):
         p = m.group(1)
         if p in IGNORE_PATHS:
             continue

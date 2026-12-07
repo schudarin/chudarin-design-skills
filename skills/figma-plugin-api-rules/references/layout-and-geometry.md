@@ -149,7 +149,7 @@ clone.x = 2236;                        // ⚠️ "succeeds" in this call, but on
 
 // ✅ RIGHT — don't touch .x at all, move via insertChild (order → automatic position recalculation)
 const clone = srcHeader.clone();                                   // lands next to the source
-const targetIdx = headerRow.children.findIndex(c => c.id === balanceHeaderId);
+const targetIdx = headerRow.children.findIndex(c => c.id === summaryHeaderId);
 headerRow.insertChild(targetIdx, clone);                           // auto-layout recomputed x of every column itself
 ```
 
@@ -920,8 +920,8 @@ if (JSON.stringify(node.effects) !== before) {
 ### html-to-figma-frames-keep-paint-order-sort-by-y-before-autolayout
 
 **Principle:** In a frame that arrived from html-to-figma with `layoutMode: 'NONE'`, the children lie in paint order (z-order), NOT in visual top-to-bottom order: absolute coordinates keep the picture right, so the discrepancy is invisible until the frame becomes auto-layout. At the moment of `node.layoutMode = 'VERTICAL'` the coordinates stop applying, and the block silently reassembles in the order of the `children` array.
-**Symptom:** after enabling auto-layout the content swaps places (in the case — the "Subtitle: …" line moved into the name's place), with no error, correct sizes, and without looking at a screenshot it passes as a correct conversion.
-**Pattern:** capture the `y` (or `absoluteTransform[1][2]`) of all children BEFORE changing `layoutMode`, enable auto-layout, then lay them out with `insertChild(i, child)` in ascending order of the captured `y`. Relying on names (`div.row` occurs three times per block) is useless — sort by geometry or by recognised text content.
+**Symptom:** after enabling auto-layout the content swaps places (for example, the subtitle line moves into the title's place), with no error, correct sizes, and without looking at a screenshot it passes as a correct conversion.
+**Pattern:** capture the `y` (or `absoluteTransform[1][2]`) of all children BEFORE changing `layoutMode`, enable auto-layout, then lay them out with `insertChild(i, child)` in ascending order of the captured `y`. Relying on names (`div.row` occurring three times per block) is useless — sort by geometry or by recognised text content.
 ```js
 const order = frame.children.map(c => ({ c, y: c.y })).sort((a, b) => a.y - b.y).map(o => o.c);
 frame.layoutMode = 'VERTICAL';
@@ -1017,7 +1017,7 @@ root.primaryAxisSizingMode = 'AUTO';
 **Symptom:** the clone is correctly visible in `screenshot` of neighbouring nodes (the structure is in place) but itself occupies a few pixels of height/width; a direct read of the clone shows `layoutSizingVertical:'FILL'`, although the source node had `'HUG'` before cloning — i.e. the property CHANGED during cloning into a different layout context; it didn't stay as it was.
 **Pattern:** after ANY `clone` + insertion into a parent with a DIFFERENT `layoutMode` from the source container — explicitly re-read and, if needed, re-set `layoutSizingHorizontal`/`layoutSizingVertical` on the clone (don't rely on "a clone = an exact copy of properties"); for a node that should simply hug its own content regardless of the parent — set `'HUG'` (and sync `counterAxisSizingMode:'AUTO'` on the clone itself) as an explicit separate step right after insertion.
 ```js
-const clone = rowSrc.clone();          // the source lived in a HORIZONTAL Grid, layoutSizingVertical was 'HUG'
+const clone = rowSrc.clone();            // the source lived in a HORIZONTAL Grid, layoutSizingVertical was 'HUG'
 verticalParent.insertChild(2, clone);    // the new parent is VERTICAL, AUTO-hug
 clone.layoutSizingHorizontal = 'FILL';   // width set explicitly...
 // ...but vertical became 'FILL' by itself on insertion — the parent has nothing to fill → clone.height collapses to 1 px
@@ -1033,10 +1033,10 @@ clone.layoutSizingVertical = 'HUG';      // restores the real height (352 px)
 **Symptom:** you removed/added a child of the scrolling content frame (the scrolling content frame itself is a correct `VERTICAL` auto-layout; its `.height` recomputed correctly); the screenshot of the root NONE frame shows the old height (extra empty space at the bottom OR clipped content, depending on the direction of the change) — at first glance it looks like an auto-layout bug, but auto-layout has nothing to do with it; the problem is one level up.
 **Pattern:** after any structural edit inside the scrolling content frame (or another auto-layout direct child of a NONE root) — recompute `newRootHeight = insiderTop + insider.height + <heights of the other fixed-chrome children>`, call `root.resize(root.width, newRootHeight)`, and re-set `x`/`y` of all fixed-chrome neighbours (bottom nav, URL bar) to the new bottom edge. Don't rely on "since the scrolling content frame is auto-layout, the parent adapts too".
 ```js
-const insiderTop = header.height + tabs.height;
-insider.x = 0; insider.y = insiderTop;
-const insiderBottom = insiderTop + insider.height;   // read AFTER the structural edit, not before
-const newRootHeight = insiderBottom + nav.height + urlBar.height;
+const bodyTop = header.height + tabs.height;
+contentBody.x = 0; contentBody.y = bodyTop;
+const bodyBottom = bodyTop + contentBody.height;     // read AFTER the structural edit, not before
+const newRootHeight = bodyBottom + nav.height + urlBar.height;
 root.resize(root.width, newRootHeight);              // a NONE root never does this by itself
 nav.x = 0; nav.y = insiderBottom;
 urlBar.x = 0; urlBar.y = insiderBottom + nav.height;

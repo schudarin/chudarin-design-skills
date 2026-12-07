@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Commit message guard — FAIL CLOSED. Delegates to .githooks/guard.py.
+set -euo pipefail
+exec python3 "$(dirname "$0")/guard.py" commit-msg "$1"

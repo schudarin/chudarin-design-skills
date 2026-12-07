@@ -54,40 +54,40 @@ class Digest(unittest.TestCase):
 
     def test_keeps_user_words_and_last_agent_reply(self):
         self.write("aaaa1111", [
-            user("Сделай шапку тёмной", "2026-10-26T07:12:00Z"),
-            tool_call("2026-10-26T07:12:05Z"),
-            tool_result("2026-10-26T07:12:06Z"),
-            assistant("Смотрю шапку", "2026-10-26T07:12:07Z"),
-            assistant("Шапка тёмная на S4–S7", "2026-10-26T07:13:00Z"),
-            user("<command-name>/ctx</command-name>", "2026-10-26T07:14:00Z"),
-            user("Кейхинт я вернул руками, не трогай", "2026-10-26T07:15:00Z"),
+            user("Make the header dark", "2026-01-10T07:12:00Z"),
+            tool_call("2026-01-10T07:12:05Z"),
+            tool_result("2026-01-10T07:12:06Z"),
+            assistant("Checking header", "2026-01-10T07:12:07Z"),
+            assistant("Header updated on screens 1-4", "2026-01-10T07:13:00Z"),
+            user("<command-name>/status</command-name>", "2026-01-10T07:14:00Z"),
+            user("I adjusted the spacing by hand, leave it", "2026-01-10T07:15:00Z"),
         ], 100)
         code, out, _ = self.run_script("aaaa")
         self.assertEqual(code, 0)
-        self.assertIn("Сделай шапку тёмной", out)
-        self.assertIn("Шапка тёмная на S4–S7", out)
-        self.assertNotIn("Смотрю шапку", out)       # only the last reply of a turn
+        self.assertIn("Make the header dark", out)
+        self.assertIn("Header updated on screens 1-4", out)
+        self.assertNotIn("Checking header", out)    # only the last reply of a turn
         self.assertNotIn("xxxxx", out)              # tool output dropped
         self.assertNotIn("command-name", out)       # host markup dropped
-        self.assertIn("Кейхинт я вернул руками", out)
+        self.assertIn("I adjusted the spacing by hand", out)
 
     def test_keeps_words_typed_while_the_agent_works(self):
         def queued(text, ts, kind):
             return line(type="attachment", timestamp=ts, attachment={
                 "type": "queued_command", "prompt": text, "commandMode": "prompt", "origin": {"kind": kind}})
         self.write("eeee5555", [
-            user("Проверь полку", "2026-10-26T10:00:00Z"),
-            tool_call("2026-10-26T10:00:05Z"),
-            user("[Request interrupted by user]", "2026-10-26T10:00:06Z"),
-            queued("Браузер только тот, что в Settings", "2026-10-26T10:00:07Z", "human"),
-            queued("Сосед: правлю backlog.md", "2026-10-26T10:00:08Z", "session"),
-            assistant("Перешёл на браузер из Settings", "2026-10-26T10:01:00Z"),
+            user("Check the sidebar", "2026-01-10T10:00:00Z"),
+            tool_call("2026-01-10T10:00:05Z"),
+            user("[Request interrupted by user]", "2026-01-10T10:00:06Z"),
+            queued("Use only the browser listed in Settings", "2026-01-10T10:00:07Z", "human"),
+            queued("Sibling agent: editing notes.md", "2026-01-10T10:00:08Z", "session"),
+            assistant("Switched to the browser from Settings", "2026-01-10T10:01:00Z"),
         ], 100)
         code, out, _ = self.run_script("eeee")
         self.assertEqual(code, 0)
-        self.assertIn("Браузер только тот, что в Settings", out)
-        self.assertIn("Перешёл на браузер из Settings", out)
-        self.assertNotIn("Сосед", out)              # only the person's words
+        self.assertIn("Use only the browser listed in Settings", out)
+        self.assertIn("Switched to the browser from Settings", out)
+        self.assertNotIn("Sibling agent", out)      # only the person's words
 
     def test_cap_keeps_the_most_recent_turns(self):
         rows = []

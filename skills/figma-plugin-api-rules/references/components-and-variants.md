@@ -26,7 +26,7 @@ buttons[1].setProperties({ Style: 'Fill', Size: 'XS', Type: 'Primary', State: 'D
 const reference = await figma.getNodeByIdAsync(knownGoodInstanceId);
 const refProps = Object.fromEntries(Object.entries(reference.componentProperties).map(([k,v]) => [k, v.value]));
 const fresh = variantComponent.createInstance();
-fresh.setProperties({ 'Show Title#10:0': refProps['Show Title#10:0'] }); // don't trust the master's default
+fresh.setProperties({ 'Show Title#10:1': refProps['Show Title#10:1'] }); // don't trust the master's default
 ```
 
 ### multi-axis-setproperties-can-silently-hide-instance
@@ -112,8 +112,8 @@ for (const v of broken) v.name = 'Variant=field, ' + v.name;
 msgNode.componentPropertyReferences = { characters: 'Message#10:0' };
 
 // For any node with a visible prop:
-actionNode.componentPropertyReferences = { visible: 'Has Action#10:0', characters: 'Action#10:0' };
-dismissNode.componentPropertyReferences = { visible: 'Has Dismiss#10:0' };
+actionNode.componentPropertyReferences = { visible: 'Has Action#10:1', characters: 'Action#10:2' };
+dismissNode.componentPropertyReferences = { visible: 'Has Dismiss#10:3' };
 ```
 
 ### clone-variant-lands-on-page
@@ -144,14 +144,14 @@ clone.y = targetY;
 const clone = variant.clone();
 clone.name = 'Size=sm, Variant=theme, State=Off';
 const titleNode = clone.findOne(n => n.name === 'Title' && n.type === 'TEXT');
-titleNode.componentPropertyReferences = { visible: 'Has Title#89:0' }; // ERROR!
+titleNode.componentPropertyReferences = { visible: 'Has Title#10:0' }; // ERROR!
 
 // ✅ RIGHT — appendChild first, refs after
 const clone = variant.clone();
 clone.name = 'Size=sm, Variant=theme, State=Off';
 cs.appendChild(clone);   // this first
 const titleNode = clone.findOne(n => n.name === 'Title' && n.type === 'TEXT');
-titleNode.componentPropertyReferences = { visible: 'Has Title#89:0' }; // works
+titleNode.componentPropertyReferences = { visible: 'Has Title#10:0' }; // works
 ```
 
 ### setproperties-variant-value-case-sensitive
@@ -191,13 +191,13 @@ Object.entries(cs.componentPropertyDefinitions)
 ```js
 // Diagnosis:
 const cp = instance.componentProperties;
-// If cp['Amount#10:0'].value changes but the text stays — the prop is orphaned
+// If cp['Amount#10:1'].value changes but the text stays — the prop is orphaned
 // Find what the text inside is actually bound to:
 const textNode = instance.findOne(n => n.name === 'Amount' && n.type === 'TEXT');
-return textNode?.componentPropertyReferences; // {} or { characters: 'Amount#10:0' } → a different prop!
+return textNode?.componentPropertyReferences; // {} or { characters: 'Amount#11:0' } → a different prop!
 
 // Workaround: call setProperties directly on the nested instance that renders the text:
-// Instead of instance.setProperties({ 'Amount#10:0': '500 000' }) — doesn't work
+// Instead of instance.setProperties({ 'Amount#10:1': '500 000' }) — doesn't work
 const nestedInst = testInstance.findOne(n => n.name === 'Amount' && n.type === 'INSTANCE');
 const amtKey = Object.keys(nestedInst.componentProperties).find(k => k.startsWith('Amount'));
 nestedInst.setProperties({ [amtKey]: '500 000' }); // works
@@ -303,7 +303,7 @@ const set = figma.combineAsVariants([comp1, comp2, comp3, comp4], page);
 ```
 
 ### decorative-instance-siblings-break-type-only-filter
-**Principle:** A list container (e.g. the action menu with the menu-item component items) may contain decorative INSTANCE siblings (a pointer cursor for a screenshot, a hover illustration, etc.) that pass the `n.type === 'INSTANCE'` filter but aren't logical list elements — accessing their nested structure (`item.findOne(n => n.name === 'item-action')`) returns `null` and crashes the script on an attempt to read `componentProperties`. Filter by type **AND** by the specific component name (`n.type === 'INSTANCE' && n.name === 'list-item-divider'`), not by type alone.
+**Principle:** A list container (e.g. the action menu with the menu-item component items) may contain decorative INSTANCE siblings (a pointer cursor for a screenshot, a hover illustration, etc.) that pass the `n.type === 'INSTANCE'` filter but aren't logical list elements — accessing their nested structure (`item.findOne(n => n.name === 'list-item')`) returns `null` and crashes the script on an attempt to read `componentProperties`. Filter by type **AND** by the specific component name (`n.type === 'INSTANCE' && n.name === 'list-item-divider'`), not by type alone.
 **Symptom:** `TypeError: cannot read property 'componentProperties' of null` while walking a supposedly homogeneous list of INSTANCE children; the number of found "elements" is 1 more than expected.
 **Pattern:** diagnosis — compare the actual `children.map(c => ({name, type}))` with the expectation BEFORE filtering; decoy nodes are usually named descriptively ("Cursors / Pointer", "Tooltips") and sit in the tree next to the real elements of the same type.
 ```js
@@ -463,11 +463,11 @@ const chipComp = await figma.getNodeByIdAsync('<component-node-id>');
 **Pattern:** after a variant switch go through a checklist of the new child's state, comparing with a reference instance of the same component on another screen: `visible` → the icons' boolean props → the text directly by the canonical recipe (not via a text prop) → the INSTANCE_SWAP value via `importComponentByKeyAsync` → recolouring the VECTOR stroke via `setBoundVariableForPaint`. **Verify by render, not by property reads.**
 ```js
 btn.visible = true;
-btn.setProperties({ 'Show icon-left#36:0': true, 'Show icon-right#36:25': false });
+btn.setProperties({ 'Show icon-left#10:0': true, 'Show icon-right#10:1': false });
 for (const s of label.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName);
 label.characters = 'Confirm action';
 const plus = await figma.importComponentByKeyAsync('<key of the reference glyph>');
-iconMaster.setProperties({ 'Icon library#10:0': plus.id });
+iconMaster.setProperties({ 'Icon library#10:2': plus.id });
 const st = vec.strokes.map(p => ({ ...p }));
 st[0] = figma.variables.setBoundVariableForPaint(st[0], 'color', iconInverse);
 vec.strokes = st;
